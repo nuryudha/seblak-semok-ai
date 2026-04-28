@@ -3,7 +3,8 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 
 import { createOrder } from '../api/orders';
 import { useCart } from '../context/CartContext';
-import { useState } from 'react';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
+import { useState, useEffect } from 'react';
 
 const SPICE_LABELS: Record<number, string> = {
   0: 'Tidak Pedas 😊',
@@ -25,10 +26,18 @@ const WA_NUMBER = '6285742958999';
 
 export default function CartModal() {
   const { items, isOpen, closeCart, removeItem, updateQty, clearCart, total, itemCount } = useCart();
+  const { user } = useCustomerAuth();
   const [customerName, setCustomerName] = useState('');
   const [pickupTime, setPickupTime] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+
+  // Auto-fill customer name from login session
+  useEffect(() => {
+    if (user && user.name && !customerName.trim()) {
+      setCustomerName(user.name);
+    }
+  }, [user, customerName]);
 
   const buildWAMessage = () => {
     const lines = [

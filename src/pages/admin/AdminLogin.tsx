@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export function AdminLogin() {
   const { login, isAuthenticated } = useAuth();
@@ -31,7 +32,14 @@ export function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-secondary flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md relative">
+        <button
+          onClick={() => navigate('/')}
+          className="absolute top-4 left-4 p-1.5 rounded-full hover:bg-slate-100 transition-colors text-slate-600 hover:text-slate-800"
+          title="Kembali ke beranda"
+        >
+          <ArrowLeft size={20} />
+        </button>
         <h1 className="text-3xl font-bold text-primary mb-1 text-center font-serif">Seblak Semok</h1>
         <p className="text-gray-500 text-center mb-6 text-sm">Admin Panel</p>
 

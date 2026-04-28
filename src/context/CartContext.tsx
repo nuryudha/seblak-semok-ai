@@ -1,4 +1,4 @@
-import { ReactNode, createContext, useContext, useState } from 'react';
+import { ReactNode, createContext, useContext, useEffect, useState } from 'react';
 
 export interface CartTopping {
   id: number;
@@ -40,7 +40,17 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => {
+    const saved = localStorage.getItem('cart_items');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
   const [isOpen, setIsOpen] = useState(false);
 
   const addItem = (input: AddItemInput) => {
@@ -67,7 +77,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems(prev => prev.map(i => i.cartKey === cartKey ? { ...i, qty } : i));
   };
 
-  const clearCart = () => setItems([]);
+  const clearCart = () => {
+    setItems([]);
+    localStorage.removeItem('cart_items');
+  };
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
 
@@ -78,6 +91,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, 0);
 
   const itemCount = items.reduce((sum, i) => sum + i.qty, 0);
+
+  // Sync to localStorage whenever items change
+  useEffect(() => {
+    localStorage.setItem('cart_items', JSON.stringify(items));
+  }, [items]);
 
   return (
     <CartContext.Provider value={{
