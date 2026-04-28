@@ -6,10 +6,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import { MenuItem as ApiMenuItem, getMenu } from './api/menu';
 import { Topping as ApiTopping, getToppings } from './api/toppings';
-import { ChevronRight, Clock, Instagram, MapPin, Phone, Plus, ShoppingCart, Star, User } from "lucide-react";
+import { ChevronRight, Clock, Instagram, MapPin, Phone, Plus, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import AddToCartModal from './components/AddToCartModal';
+import AuthDropdown from './components/AuthDropdown';
 import CartModal from './components/CartModal';
 import { useCart } from './context/CartContext';
 
@@ -74,7 +75,7 @@ export default function App() {
                 <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">{itemCount > 9 ? '9+' : itemCount}</span>
               )}
             </div>
-            <button className="p-2 hover:bg-primary/10 rounded-full transition-colors"><User size={22} /></button>
+            <AuthDropdown />
           </div>
         </div>
       </nav>
