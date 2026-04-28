@@ -7,12 +7,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { MenuItem as ApiMenuItem, getMenu } from './api/menu';
 import { Topping as ApiTopping, getToppings } from './api/toppings';
 import { ChevronRight, Clock, Instagram, MapPin, Phone, Plus, ShoppingCart, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Review, createReview, getReviews } from './api/reviews';
+import React, { useEffect, useState } from "react";
 
 import AddToCartModal from './components/AddToCartModal';
 import AuthDropdown from './components/AuthDropdown';
 import CartModal from './components/CartModal';
 import { useCart } from './context/CartContext';
+import { useCustomerAuth } from './context/CustomerAuthContext';
 
 // Mock Data
 const MENU_ITEMS = [
@@ -43,7 +45,13 @@ export default function App() {
   const [toppings, setToppings] = useState<ApiTopping[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const { addItem, openCart, itemCount } = useCart();
+  const { user: customerUser } = useCustomerAuth();
   const [pendingItem, setPendingItem] = useState<{ id: number; name: string; price: number; image: string } | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState('');
 
   useEffect(() => {
     Promise.all([getMenu(), getToppings()])
@@ -51,6 +59,27 @@ export default function App() {
       .catch(() => {})
       .finally(() => setDataLoading(false));
   }, []);
+
+  useEffect(() => {
+    getReviews().then(setReviews).catch(() => {});
+  }, []);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewComment.trim()) return;
+    setReviewSubmitting(true);
+    setReviewError('');
+    try {
+      const newReview = await createReview(reviewRating, reviewComment.trim());
+      setReviews(prev => [newReview, ...prev]);
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err: unknown) {
+      setReviewError(err instanceof Error ? err.message : 'Gagal mengirim review');
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen selection:bg-primary/20">
@@ -65,6 +94,7 @@ export default function App() {
               <a href="#" className="text-primary border-b-2 border-primary pb-1">Home</a>
               <a href="#menu" className="hover:text-primary transition-colors">Menu</a>
               <a href="#about" className="hover:text-primary transition-colors">About Us</a>
+              <a href="#reviews" className="hover:text-primary transition-colors">Review</a>
               <a href="#contact" className="hover:text-primary transition-colors">Contact</a>
             </div>
           </div>
@@ -301,6 +331,110 @@ export default function App() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Reviews Section */}
+      <section id="reviews" className="py-24 px-4 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="title-font text-5xl text-primary mb-2">Review Pelanggan</h2>
+            <div className="w-20 h-1.5 bg-primary rounded-full mx-auto mb-4" />
+            <p className="text-slate-500 text-sm">Kata mereka tentang Seblak Semok</p>
+          </div>
+
+          {/* Write Review */}
+          {customerUser ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-primary/5 border border-primary/10 rounded-3xl p-6 mb-10 max-w-lg mx-auto"
+            >
+              <h3 className="font-bold text-slate-800 mb-4">✍️ Tulis Review Kamu</h3>
+              <form onSubmit={handleSubmitReview} className="space-y-4">
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      className={`text-2xl transition-transform hover:scale-110 ${star <= reviewRating ? 'opacity-100' : 'opacity-30'}`}
+                    >
+                      ⭐
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  value={reviewComment}
+                  onChange={e => setReviewComment(e.target.value)}
+                  placeholder="Ceritain pengalamanmu di Seblak Semok..."
+                  rows={3}
+                  required
+                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-primary focus:outline-none text-sm resize-none"
+                />
+                {reviewError && (
+                  <p className="text-red-500 text-xs">{reviewError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={reviewSubmitting}
+                  className="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 active:scale-95 transition-all disabled:opacity-60"
+                >
+                  {reviewSubmitting ? 'Mengirim...' : 'Kirim Review'}
+                </button>
+              </form>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-10"
+            >
+              <p className="text-slate-500 text-sm mb-3">Login untuk menulis review</p>
+            </motion.div>
+          )}
+
+          {/* Reviews grid */}
+          {reviews.length === 0 ? (
+            <p className="text-center text-slate-400 text-sm">Belum ada review. Jadilah yang pertama!</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {reviews.map((review, i) => (
+                <motion.div
+                  key={review.ID}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05 }}
+                  className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm"
+                >
+                  <div className="flex items-center gap-1 mb-3">
+                    {[...Array(5)].map((_, j) => (
+                      <span key={j} className={j < review.rating ? 'text-yellow-400' : 'text-slate-200'}>
+                        ★
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-slate-700 text-sm leading-relaxed mb-4">"{review.comment}"</p>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                      <span className="text-primary font-bold text-xs">
+                        {review.user_name.charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-slate-800">{review.user_name}</p>
+                      <p className="text-[10px] text-slate-400">
+                        {new Date(review.CreatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
