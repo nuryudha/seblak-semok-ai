@@ -5,7 +5,9 @@
 
 import { motion, AnimatePresence } from "motion/react";
 import { Search, ShoppingCart, User, Star, Plus, MapPin, Phone, Instagram, Clock, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getMenu, MenuItem as ApiMenuItem } from './api/menu';
+import { getToppings, Topping as ApiTopping } from './api/toppings';
 
 // Mock Data
 const MENU_ITEMS = [
@@ -32,6 +34,16 @@ const SPICE_LEVELS = [0, 2, 3, 4, 5];
 
 export default function App() {
   const [selectedLevel, setSelectedLevel] = useState(3);
+  const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
+  const [toppings, setToppings] = useState<ApiTopping[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([getMenu(), getToppings()])
+      .then(([m, t]) => { setMenuItems(m); setToppings(t); })
+      .catch(() => {})
+      .finally(() => setDataLoading(false));
+  }, []);
 
   return (
     <div className="min-h-screen selection:bg-primary/20">
@@ -160,9 +172,9 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-            {MENU_ITEMS.map((item, i) => (
+            {(menuItems.length > 0 ? menuItems : MENU_ITEMS).map((item, i) => (
               <motion.div
-                key={item.id}
+                key={i}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.05 }}
@@ -208,7 +220,7 @@ export default function App() {
               <div className="w-20 h-1.5 bg-primary rounded-full" />
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-              {TOPPINGS.map((topping, i) => (
+              {(toppings.length > 0 ? toppings : TOPPINGS).map((topping, i) => (
                 <motion.div 
                   key={i}
                   whileHover={{ scale: 1.05 }}
