@@ -9,6 +9,7 @@ import { Topping as ApiTopping, getToppings } from './api/toppings';
 import { ChevronRight, Clock, Instagram, MapPin, Phone, Plus, ShoppingCart, Star, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import AddToCartModal from './components/AddToCartModal';
 import CartModal from './components/CartModal';
 import { useCart } from './context/CartContext';
 
@@ -25,12 +26,12 @@ const MENU_ITEMS = [
 ];
 
 const TOPPINGS = [
-  { name: "Ceker", price: 3000, image: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&q=80&w=100" },
-  { name: "Bakso", price: 2000, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&q=80&w=100" },
-  { name: "Sosis", price: 2000, image: "https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=100" },
-  { name: "Batagor", price: 3000, image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&q=80&w=100" },
-  { name: "Somay", price: 2000, image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&q=80&w=100" },
-  { name: "Otak-otak", price: 2000, image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&q=80&w=100" },
+  { id: 101, name: "Ceker", price: 3000, image: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&q=80&w=100" },
+  { id: 102, name: "Bakso", price: 2000, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&q=80&w=100" },
+  { id: 103, name: "Sosis", price: 2000, image: "https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=100" },
+  { id: 104, name: "Batagor", price: 3000, image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&q=80&w=100" },
+  { id: 105, name: "Somay", price: 2000, image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&q=80&w=100" },
+  { id: 106, name: "Otak-otak", price: 2000, image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&q=80&w=100" },
 ];
 
 const SPICE_LEVELS = [0, 2, 3, 4, 5];
@@ -41,6 +42,7 @@ export default function App() {
   const [toppings, setToppings] = useState<ApiTopping[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const { addItem, openCart, itemCount } = useCart();
+  const [pendingItem, setPendingItem] = useState<{ id: number; name: string; price: number; image: string } | null>(null);
 
   useEffect(() => {
     Promise.all([getMenu(), getToppings()])
@@ -216,7 +218,7 @@ export default function App() {
                     ))}
                   </div>
                   <button
-                    onClick={() => addItem({ id: (item as any).ID ?? (item as any).id ?? (i + 1), name: item.name, price: item.price, image: item.image ?? '' })}
+                    onClick={() => setPendingItem({ id: (item as any).ID ?? (item as any).id ?? (i + 1), name: item.name, price: item.price, image: item.image ?? '' })}
                     className="bg-primary text-white p-2 rounded-2xl hover:scale-110 active:scale-95 transition-transform"
                   >
                     <Plus size={18} />
@@ -431,6 +433,12 @@ export default function App() {
         </div>
       </footer>
       <CartModal />
+      <AddToCartModal
+        item={pendingItem}
+        toppings={toppings.length > 0 ? toppings.map(t => ({ id: t.ID, name: t.name, price: t.price, image: t.image })) : TOPPINGS}
+        onClose={() => setPendingItem(null)}
+        onAdd={addItem}
+      />
     </div>
   );
 }
