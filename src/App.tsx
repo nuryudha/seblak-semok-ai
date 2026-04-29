@@ -7,8 +7,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { MenuItem as ApiMenuItem, getMenu } from './api/menu';
 import { Topping as ApiTopping, getToppings } from './api/toppings';
 import { ChevronRight, Clock, Instagram, MapPin, Phone, Plus, ShoppingCart, Star } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import { Review, createReview, getReviews } from './api/reviews';
-import React, { useEffect, useState } from "react";
 
 import AddToCartModal from './components/AddToCartModal';
 import AuthDropdown from './components/AuthDropdown';
@@ -41,6 +41,9 @@ const SPICE_LEVELS = [0, 2, 3, 4, 5];
 
 export default function App() {
   const [selectedLevel, setSelectedLevel] = useState(3);
+  const [activeSection, setActiveSection] = useState('home');
+  const isClickScrolling = useRef(false);
+  const clickScrollTimer = useRef<ReturnType<typeof setTimeout>>();
   const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
   const [toppings, setToppings] = useState<ApiTopping[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -52,6 +55,33 @@ export default function App() {
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewError, setReviewError] = useState('');
+
+  useEffect(() => {
+    const SECTIONS = [
+      { id: 'home', el: () => document.querySelector('.hero-section') as Element | null },
+      { id: 'menu', el: () => document.getElementById('menu') },
+      { id: 'reviews', el: () => document.getElementById('reviews') },
+      { id: 'about', el: () => document.getElementById('about') },
+      { id: 'contact', el: () => document.getElementById('contact') },
+    ];
+    const NAV_HEIGHT = 80;
+
+    const onScroll = () => {
+      if (isClickScrolling.current) return;
+      const scrollY = window.scrollY + NAV_HEIGHT + 10;
+      let current = 'home';
+      for (const { id, el } of SECTIONS) {
+        const elem = el();
+        if (!elem) continue;
+        const top = elem.getBoundingClientRect().top + window.scrollY;
+        if (scrollY >= top) current = id;
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     Promise.all([getMenu(), getToppings()])
@@ -91,11 +121,46 @@ export default function App() {
               Seblak<br/>Semok
             </div>
             <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-              <a href="#" className="text-primary border-b-2 border-primary pb-1">Home</a>
-              <a href="#menu" className="hover:text-primary transition-colors">Menu</a>
-              <a href="#about" className="hover:text-primary transition-colors">About Us</a>
-              <a href="#reviews" className="hover:text-primary transition-colors">Review</a>
-              <a href="#contact" className="hover:text-primary transition-colors">Contact</a>
+              {[
+                { id: 'home', label: 'Home' },
+                { id: 'menu', label: 'Menu' },
+                { id: 'about', label: 'About Us' },
+                { id: 'reviews', label: 'Review' },
+                { id: 'contact', label: 'Contact' },
+              ].map(({ id, label }) => (
+                <a
+                  key={id}
+                  href={id === 'home' ? '#' : `#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveSection(id);
+                    isClickScrolling.current = true;
+                    clearTimeout(clickScrollTimer.current);
+                    const target = id === 'home'
+                      ? document.querySelector('.hero-section')
+                      : document.getElementById(id);
+                    if (target) {
+                      const navHeight = 72;
+                      const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+                      window.scrollTo({ top, behavior: 'smooth' });
+                    }
+                    clickScrollTimer.current = setTimeout(() => {
+                      isClickScrolling.current = false;
+                    }, 900);
+                  }}
+                  className="relative pb-1 transition-colors"
+                  style={{ color: activeSection === id ? 'var(--color-primary)' : undefined }}
+                >
+                  {label}
+                  {activeSection === id && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </a>
+              ))}
             </div>
           </div>
           <div className="flex items-center gap-6">
@@ -111,7 +176,7 @@ export default function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 max-w-7xl mx-auto overflow-hidden">
+      <section className="hero-section pt-32 pb-20 px-4 max-w-7xl mx-auto overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <motion.div 
             initial={{ opacity: 0, x: -50 }}

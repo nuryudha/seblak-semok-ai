@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Topping, ToppingInput, createTopping, deleteTopping, getToppings, updateTopping } from '../../api/toppings';
+
 import { useAuth } from '../../context/AuthContext';
-import { Topping, ToppingInput, getToppings, createTopping, updateTopping, deleteTopping } from '../../api/toppings';
+import { useNavigate } from 'react-router-dom';
 
 const emptyForm: ToppingInput = { name: '', price: 0, image: '', available: true };
 

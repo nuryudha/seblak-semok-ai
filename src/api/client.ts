@@ -1,4 +1,4 @@
-const API_URL = process.env.VITE_API_URL || 'http://localhost:8080';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('admin_token');
@@ -27,7 +27,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
   return res.json() as Promise<T>;
 }
 
-const API_URL_FOR_CUSTOMER = process.env.VITE_API_URL || 'http://localhost:8080';
+const API_URL_FOR_CUSTOMER = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
 export async function customerApiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('customer_token');

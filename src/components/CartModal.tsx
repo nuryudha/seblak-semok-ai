@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { createOrder } from '../api/orders';
 import { useCart } from '../context/CartContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
-import { useState, useEffect } from 'react';
 
 const SPICE_LABELS: Record<number, string> = {
   0: 'Tidak Pedas 😊',

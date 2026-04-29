@@ -1,9 +1,10 @@
+import { AlertTriangle, LogOut, User } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LogOut, User } from 'lucide-react';
 
 import AuthModal from './AuthModal';
-import { useCustomerAuth } from '../context/CustomerAuthContext';
+import { createPortal } from 'react-dom';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useState } from 'react';
 
 export default function AuthDropdown() {
@@ -72,56 +73,70 @@ export default function AuthDropdown() {
         </AnimatePresence>
       </div>
 
-      <AnimatePresence>
-        {isLogoutConfirming && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsLogoutConfirming(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50"
-            />
+      {createPortal(
+        <AnimatePresence>
+          {isLogoutConfirming && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                key="logout-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsLogoutConfirming(false)}
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm z-9998"
+              />
 
-            {/* Dialog */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            >
-              <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm">
-                <h2 className="text-lg font-bold text-slate-800 mb-2">Yakin mau logout?</h2>
-                <p className="text-sm text-slate-600 mb-6">
-                  Keranjangmu akan dikosongkan saat logout.
-                </p>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setIsLogoutConfirming(false)}
-                    className="flex-1 px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition-colors"
-                  >
-                    Batalkan
-                  </button>
-                  <button
-                    onClick={() => {
-                      clearCart();
-                      logout();
-                      setIsLogoutConfirming(false);
-                    }}
-                    className="flex-1 px-4 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 transition-colors"
-                  >
-                    Logout
-                  </button>
+              {/* Dialog */}
+              <motion.div
+                key="logout-dialog"
+                initial={{ opacity: 0, scale: 0.92, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: 16 }}
+                transition={{ type: 'spring', damping: 28, stiffness: 340 }}
+                className="fixed inset-0 z-9999 flex items-center justify-center p-4 pointer-events-none"
+              >
+                <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm pointer-events-auto">
+                  {/* Icon */}
+                  <div className="flex justify-center mb-4">
+                    <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center">
+                      <AlertTriangle size={28} className="text-red-500" />
+                    </div>
+                  </div>
+                  <h2 className="text-lg font-bold text-slate-800 mb-2 text-center">Yakin mau logout?</h2>
+                  <p className="text-sm text-slate-500 mb-6 text-center">
+                    Keranjangmu akan dikosongkan saat logout.
+                  </p>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setIsLogoutConfirming(false)}
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition-colors text-sm"
+                    >
+                      Batalkan
+                    </button>
+                    <button
+                      onClick={() => {
+                        clearCart();
+                        logout();
+                        setIsLogoutConfirming(false);
+                      }}
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-colors text-sm"
+                    >
+                      Logout
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      {createPortal(
+        <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />,
+        document.body
+      )}
     </>
   );
 }

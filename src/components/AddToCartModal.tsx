@@ -1,7 +1,7 @@
+import { AddItemInput, CartTopping } from '../context/CartContext';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 
-import { AddItemInput, CartTopping } from '../context/CartContext';
 import { useState } from 'react';
 
 interface AvailableTopping {
